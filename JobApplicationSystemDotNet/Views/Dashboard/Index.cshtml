@@ -1,0 +1,116 @@
+@model JobApplicationSystemDotNet.Models.User
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var byStatus = (Dictionary<string, int>)ViewData["ByStatus"]!;
+    var recent = (List<JobApplicationSystemDotNet.Models.Application>)ViewData["Recent"]!;
+    int total = (int)ViewData["TotalApplications"]!;
+
+    var cards = new[]
+    {
+        new { Title = "My vacancies", Value = ViewData["TotalJobs"], Icon = "briefcase" },
+        new { Title = "Open vacancies", Value = ViewData["OpenJobs"], Icon = "door-open" },
+        new { Title = "Applications", Value = ViewData["TotalApplications"], Icon = "file-earmark-person" },
+        new { Title = "Waiting for review", Value = ViewData["PendingApplications"], Icon = "hourglass-split" },
+    };
+
+    var barColors = new Dictionary<string, string>
+    {
+        ["Pending"] = "secondary", ["Reviewed"] = "info", ["Accepted"] = "success", ["Rejected"] = "danger"
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Dashboard</h1>
+        <p class="text-muted small mb-0">Figures for the vacancies you published</p>
+    </div>
+    <a class="btn btn-brand" asp-controller="Jobs" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>New vacancy</a>
+</div>
+
+@* Company information *@
+<div class="card shadow-sm mb-4">
+    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+        <div class="company-logo"><i class="bi bi-building"></i></div>
+        <div class="flex-grow-1">
+            <div class="fs-5 fw-semibold">@Model.Company</div>
+            <div class="text-muted small">
+                <i class="bi bi-person me-1"></i>@Model.FullName
+                <i class="bi bi-envelope ms-3 me-1"></i>@Model.Email
+                <i class="bi bi-calendar3 ms-3 me-1"></i>Member since @Model.CreatedAt.ToString("MMM yyyy")
+            </div>
+        </div>
+    </div>
+</div>
+
+@* KPI cards *@
+<div class="row g-3 mb-4">
+    @foreach (var c in cards)
+    {
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small"><i class="bi bi-@c.Icon me-1"></i>@c.Title</div>
+                    <div class="fs-2 fw-semibold">@c.Value</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    @* Applications by status *@
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Applications by status</h2>
+                @foreach (var status in JobApplicationSystemDotNet.Models.Application.Statuses)
+                {
+                    int count = byStatus.GetValueOrDefault(status);
+                    int pct = total == 0 ? 0 : count * 100 / total;
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small">
+                            <span>@status</span><span>@count</span>
+                        </div>
+                        <div class="progress" style="height: 8px">
+                            <div class="progress-bar bg-@barColors[status]" style="width: @pct%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* Latest applicants *@
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 mb-0">Latest applicants</h2>
+                    <a class="small" asp-controller="Applications" asp-action="Index">See all</a>
+                </div>
+                @if (!recent.Any())
+                {
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>No applications yet.
+                    </div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var app in recent)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold">@app.User?.FullName</div>
+                                    <div class="small text-muted">@app.Job?.Title &middot; @app.AppliedAt.ToString("dd MMM yyyy")</div>
+                                </div>
+                                <partial name="_StatusBadge" model="app.Status" />
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

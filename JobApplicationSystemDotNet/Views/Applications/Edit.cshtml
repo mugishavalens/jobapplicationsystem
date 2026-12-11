@@ -1,0 +1,62 @@
+@model JobApplicationSystemDotNet.Models.Application
+
+@{
+    bool isEmployer = User.IsInRole("Employer");
+    ViewData["Title"] = isEmployer ? "Update Status" : "Edit Application";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm"><div class="card-body p-4">
+            <dl class="row">
+                <dt class="col-sm-4">Job</dt>
+                <dd class="col-sm-8">@Model.Job?.Title (@Model.Job?.Company)</dd>
+                <dt class="col-sm-4">Applicant</dt>
+                <dd class="col-sm-8">@Model.User?.FullName (@Model.User?.Email)</dd>
+                <dt class="col-sm-4">Applied On</dt>
+                <dd class="col-sm-8">@Model.AppliedAt.ToString("dd MMM yyyy")</dd>
+                @if (isEmployer)
+                {
+                    <dt class="col-sm-4">CV</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Cv) ? "-" : Model.Cv)</dd>
+                }
+            </dl>
+
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <input type="hidden" asp-for="Id" />
+
+                @if (isEmployer)
+                {
+                    @* Employer can only change the status *@
+                    <div class="mb-3">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" class="form-select"
+                                asp-items="@(new SelectList(JobApplicationSystemDotNet.Models.Application.Statuses))"></select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+                }
+                else
+                {
+                    @* Employee can only change the CV *@
+                    <div class="mb-3">
+                        <label asp-for="Cv" class="form-label"></label>
+                        <input asp-for="Cv" class="form-control" />
+                        <span asp-validation-for="Cv" class="text-danger"></span>
+                    </div>
+                }
+
+                <button type="submit" class="btn btn-brand">Save</button>
+                <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+            </form>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

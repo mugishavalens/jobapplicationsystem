@@ -1,0 +1,15 @@
+@model string
+@* One place for status colours, used on every page: <partial name="_StatusBadge" model="app.Status" /> *@
+@{
+    var color = Model switch
+    {
+        "Accepted" => "success",
+        "Rejected" => "danger",
+        "Reviewed" => "info",
+        "Open" => "success",
+        "Closed" => "secondary",
+        "Employer" => "primary",
+        _ => "secondary"   // Pending, Employee
+    };
+}
+<span class="badge text-bg-@color">@Model</span>

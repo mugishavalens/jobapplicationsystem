@@ -1,0 +1,98 @@
+﻿@model IEnumerable<JobApplicationSystemDotNet.Models.Job>
+
+@{
+    ViewData["Title"] = "Jobs";
+    int count = Model.Count();
+    var myApplications = (Dictionary<int, string>)ViewData["MyApplications"]!;
+}
+
+<section class="hero rounded-4 p-4 p-md-5 mb-4 text-white">
+    <h1 class="fw-bold h2">Find your next job</h1>
+    <p class="mb-4 opacity-75">Browse open vacancies and apply online in a few minutes.</p>
+    <form asp-action="Index" method="get" class="row g-2" role="search">
+        <div class="col-12 col-md-9">
+            <input type="text" name="search" value="@ViewData["Search"]" class="form-control form-control-lg"
+                   placeholder="Job title, company or location" aria-label="Search vacancies" />
+        </div>
+        <div class="col-12 col-md-3 d-grid">
+            <button type="submit" class="btn btn-light btn-lg"><i class="bi bi-search me-2"></i>Search</button>
+        </div>
+    </form>
+</section>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <p class="text-muted small mb-0">@count open @(count == 1 ? "vacancy" : "vacancies")</p>
+    @if (ViewData["Search"] != null)
+    {
+        <a class="small" asp-action="Index">Clear search</a>
+    }
+</div>
+
+@if (count == 0)
+{
+    <div class="text-center text-muted py-5">
+        <i class="bi bi-inbox fs-1 d-block mb-2"></i>No vacancies match your search.
+    </div>
+}
+
+<div class="row g-3">
+    @foreach (var job in Model)
+    {
+        int? daysLeft = job.Deadline.HasValue ? (int)(job.Deadline.Value.Date - DateTime.Today).TotalDays : null;
+        bool applied = myApplications.TryGetValue(job.Id, out var myStatus);
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm vacancy-card @(applied ? "border-brand" : "")">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge text-bg-light border">
+                            @(job.Salary.HasValue ? job.Salary.Value.ToString("N0") + " RWF" : "Salary not specified")
+                        </span>
+                        @if (daysLeft.HasValue)
+                        {
+                            <small class="@(daysLeft <= 3 ? "text-danger fw-semibold" : "text-muted")">
+                                @(daysLeft == 0 ? "Closes today" : $"{daysLeft} day{(daysLeft == 1 ? "" : "s")} left")
+                            </small>
+                        }
+                    </div>
+                    <h2 class="h5 card-title">@job.Title</h2>
+                    @if (applied)
+                    {
+                        <div class="small mb-2">
+                            <i class="bi bi-check2-circle text-brand me-1"></i>You applied &middot;
+                            <partial name="_StatusBadge" model="myStatus" />
+                        </div>
+                    }
+                    <p class="small text-muted mb-2">
+                        <i class="bi bi-building me-1"></i>@job.Company
+                        <i class="bi bi-geo-alt ms-2 me-1"></i>@job.Location
+                    </p>
+                    <p class="card-text small text-truncate-3 flex-grow-1">@job.Description</p>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <small class="text-muted">Deadline @(job.Deadline?.ToString("dd MMM yyyy") ?? "open")</small>
+                        @if (applied)
+                        {
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">View</a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-brand" asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">View &amp; apply</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <div class="fw-semibold"><i class="bi bi-megaphone me-2 text-brand"></i>Hiring?</div>
+                <div class="small text-muted">Create an employer account to publish vacancies and review applicants.</div>
+            </div>
+            <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Register">Create account</a>
+        </div>
+    </div>
+}

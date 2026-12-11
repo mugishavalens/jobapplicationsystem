@@ -1,0 +1,102 @@
+/* JobApp styles (same look as the Java/React version) */
+:root {
+  --brand: #0b4f8a;
+  --brand-dark: #083a66;
+}
+
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+/* Footer stays at the bottom even on short pages */
+body {
+  background: #f5f7fb;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+.bg-brand {
+  background: var(--brand);
+}
+
+.text-brand {
+  color: var(--brand);
+}
+
+.btn-brand {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--brand-dark);
+  --bs-btn-hover-border-color: var(--brand-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--brand-dark);
+  --bs-btn-disabled-bg: var(--brand);
+  --bs-btn-disabled-border-color: var(--brand);
+}
+
+.hero {
+  background: linear-gradient(135deg, var(--brand) 0%, #1479b8 100%);
+}
+
+.vacancy-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vacancy-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Show at most 3 lines of a long description */
+.text-truncate-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pre-line {
+  white-space: pre-line;
+}
+
+.auth-card {
+  max-width: 440px;
+}
+
+.company-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 0.75rem;
+  background: #e7f0f9;
+  color: var(--brand);
+  font-size: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navbar .nav-link.active {
+  font-weight: 600;
+}
+
+.btn:focus, .btn:active:focus, .form-control:focus, .form-check-input:focus, .form-select:focus {
+  box-shadow: 0 0 0 0.25rem rgba(11, 79, 138, 0.25);
+}
+
+/* Job card the employee has already applied to */
+.border-brand {
+  border-color: var(--brand) !important;
+}

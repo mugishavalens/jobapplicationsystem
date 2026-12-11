@@ -1,0 +1,46 @@
+@model JobApplicationSystemDotNet.Models.Application
+
+@{
+    var job = (JobApplicationSystemDotNet.Models.Job)ViewData["Job"]!;
+    ViewData["Title"] = "Apply - " + job.Title;
+}
+
+<h1 class="h3 mb-3">Apply for a job</h1>
+
+<div class="row g-3">
+    <div class="col-md-5 order-md-2">
+        <div class="card shadow-sm h-100 bg-light border-0">
+            <div class="card-body">
+                <h2 class="h5">@job.Title</h2>
+                <p class="text-muted mb-2">@job.Company &middot; @job.Location</p>
+                <p class="small mb-1">Salary: @(job.Salary?.ToString("N0") ?? "Not specified")</p>
+                <p class="small mb-0">Deadline: @(job.Deadline?.ToString("dd MMM yyyy") ?? "No deadline")</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7 order-md-1">
+        <div class="card shadow-sm"><div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <input type="hidden" asp-for="JobId" />
+
+                <div class="mb-3">
+                    <label asp-for="Cv" class="form-label"></label>
+                    <input asp-for="Cv" class="form-control" placeholder="e.g. https://drive.google.com/... or my-cv.pdf" />
+                    <span asp-validation-for="Cv" class="text-danger"></span>
+                    <div class="form-text">Paste a link to your CV so the employer can open it.</div>
+                </div>
+
+                <button type="submit" class="btn btn-brand">Submit Application</button>
+                <a class="btn btn-secondary" asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">Cancel</a>
+            </form>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

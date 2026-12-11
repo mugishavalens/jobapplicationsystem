@@ -1,0 +1,74 @@
+@model JobApplicationSystemDotNet.Models.User
+
+@{
+    ViewData["Title"] = "Create account";
+}
+
+<div class="auth-card card shadow-sm mx-auto">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-1">Create an account</h1>
+        <p class="text-muted small mb-4">Looking for a job, or hiring? Choose your account type.</p>
+
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            @* Account type: two buttons that work like radio buttons *@
+            <div class="mb-3">
+                <label class="form-label d-block">Account type</label>
+                <div class="btn-group w-100" role="group">
+                    <input type="radio" class="btn-check" asp-for="Role" value="Employee" id="roleEmployee" />
+                    <label class="btn btn-outline-primary" for="roleEmployee"><i class="bi bi-person me-1"></i>Employee</label>
+
+                    <input type="radio" class="btn-check" asp-for="Role" value="Employer" id="roleEmployer" />
+                    <label class="btn btn-outline-primary" for="roleEmployer"><i class="bi bi-building me-1"></i>Employer</label>
+                </div>
+                <span asp-validation-for="Role" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" autocomplete="name" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+
+            @* Only shown for employers (see script below) *@
+            <div class="mb-3" id="companyGroup">
+                <label asp-for="Company" class="form-label"></label>
+                <input asp-for="Company" class="form-control" placeholder="e.g. AUCA" />
+                <span asp-validation-for="Company" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-brand w-100">Create account</button>
+        </form>
+
+        <p class="small text-center mt-4 mb-0">
+            Already registered? <a asp-action="Login">Sign in</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        // Show the company field only when "Employer" is selected
+        function toggleCompany() {
+            const isEmployer = document.getElementById('roleEmployer').checked;
+            document.getElementById('companyGroup').style.display = isEmployer ? '' : 'none';
+        }
+        document.querySelectorAll('input[name="Role"]').forEach(r => r.addEventListener('change', toggleCompany));
+        toggleCompany();
+    </script>
+}

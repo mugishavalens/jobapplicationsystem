@@ -1,0 +1,66 @@
+@model JobApplicationSystemDotNet.Models.Job
+
+@{
+    ViewData["Title"] = Model.Title;
+    bool closed = Model.Deadline.HasValue && Model.Deadline.Value.Date < DateTime.Today;
+    var myApplication = ViewData["MyApplication"] as JobApplicationSystemDotNet.Models.Application;
+}
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div>
+                <h1 class="h3 mb-1">@Model.Title</h1>
+                <p class="text-muted mb-0"><i class="bi bi-building me-1"></i>@Model.Company <i class="bi bi-geo-alt ms-2 me-1"></i>@Model.Location</p>
+            </div>
+            <partial name="_StatusBadge" model="@(closed ? "Closed" : "Open")" />
+        </div>
+
+        <hr />
+
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Salary</dt>
+            <dd class="col-sm-9">@(Model.Salary?.ToString("N0") ?? "Not specified")</dd>
+            <dt class="col-sm-3">Deadline</dt>
+            <dd class="col-sm-9">@(Model.Deadline?.ToString("dd MMM yyyy") ?? "No deadline")</dd>
+            <dt class="col-sm-3">Posted by</dt>
+            <dd class="col-sm-9">@(Model.Employer?.FullName ?? "-")</dd>
+            <dt class="col-sm-3">Posted on</dt>
+            <dd class="col-sm-9">@Model.CreatedAt.ToString("dd MMM yyyy")</dd>
+        </dl>
+
+        <h2 class="h5 mt-4">Description</h2>
+        <p class="pre-line">@Model.Description</p>
+
+        <div class="mt-4">
+            @if (User.IsInRole("Employee"))
+            {
+                if (myApplication != null)
+                {
+                    <div class="alert alert-light border d-flex flex-wrap align-items-center gap-2">
+                        <i class="bi bi-check2-circle text-brand"></i>
+                        You applied on @myApplication.AppliedAt.ToString("dd MMM yyyy") &middot; Status:
+                        <partial name="_StatusBadge" model="myApplication.Status" />
+                        <a class="ms-auto small" asp-controller="Applications" asp-action="Index">My applications</a>
+                    </div>
+                }
+                else if (!closed)
+                {
+                    <a class="btn btn-brand" asp-controller="Applications" asp-action="Create" asp-route-jobId="@Model.Id">Apply for this job</a>
+                }
+            }
+            else if (User.Identity?.IsAuthenticated != true && !closed)
+            {
+                <a class="btn btn-brand" asp-controller="Account" asp-action="Login">Login to apply</a>
+            }
+            @if (User.IsInRole("Employer"))
+            {
+                <a class="btn btn-outline-secondary" asp-controller="Jobs" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>My vacancies</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>All jobs</a>
+            }
+        </div>
+    </div>
+</div>
